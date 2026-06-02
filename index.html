@@ -1,6 +1,8 @@
-<html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SickBoatz ⛵</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,14 +62,8 @@
       box-shadow: 0 6px 28px rgba(0, 170, 255, 0.65);
     }
 
-    button#sickboatz-btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    button#sickboatz-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    button#sickboatz-btn:active:not(:disabled) { transform: translateY(0); }
+    button#sickboatz-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     #sickboatz-status {
       min-height: 1.2em;
@@ -130,7 +126,7 @@
 
   <button id="sickboatz-btn" onclick="fetchBoatz()">⛵ Smash Here</button>
 
-  <p id="sickboatz-status">Boatz unavailable — check your connection.</p>
+  <p id="sickboatz-status"></p>
 
   <div id="sickboatz-grid"></div>
 
@@ -139,13 +135,11 @@
   <script>
     var imagePool = [];
 
-    // Fetch a pool of sailboat images from Wikimedia Commons (no API key needed).
-    // We grab up to 100 at a time from the Sailboats category, shuffle, and cache them.
     function loadPool(callback) {
       var url = 'https://commons.wikimedia.org/w/api.php'
         + '?action=query'
         + '&generator=categorymembers'
-        + '&gcmtitle=Category:Photographs_of_sailboats'
+        + '&gcmtitle=Category:Sailboats'
         + '&gcmtype=file'
         + '&gcmlimit=100'
         + '&prop=imageinfo'
@@ -161,11 +155,8 @@
             .filter(function(p) { return p.imageinfo && p.imageinfo[0] && p.imageinfo[0].url; })
             .map(function(p) { return p.imageinfo[0].url; })
             .filter(function(u) {
-              // Skip SVGs and non-photo formats
-              var low = u.toLowerCase();
-              return /\.(jpg|jpeg|png|webp)(\?|$)/.test(low);
+              return /\.(jpg|jpeg|png|webp)(\?|$)/i.test(u);
             });
-          // Shuffle
           for (var i = imagePool.length - 1; i > 0; i--) {
             var j = Math.floor(Math.random() * (i + 1));
             var tmp = imagePool[i]; imagePool[i] = imagePool[j]; imagePool[j] = tmp;
@@ -176,13 +167,9 @@
     }
 
     function pickFour() {
-      // Rotate through the pool; reshuffle when exhausted
       if (imagePool.length < 4) return null;
       var four = imagePool.splice(0, 4);
-      if (imagePool.length < 4) {
-        // Re-fetch in background for next press
-        loadPool(function() {});
-      }
+      if (imagePool.length < 4) loadPool(function() {});
       return four;
     }
 
@@ -201,7 +188,6 @@
     function fetchBoatz() {
       var btn    = document.getElementById('sickboatz-btn');
       var status = document.getElementById('sickboatz-status');
-
       btn.disabled = true;
       btn.textContent = '⛵ Loading...';
       status.textContent = '';
@@ -211,15 +197,13 @@
         btn.textContent = '⛵ Smash Here';
       }
 
-      // If we already have a pool ready, show immediately
       if (imagePool.length >= 4) {
         showImages(pickFour());
-        status.textContent = 'Smash button forever for the best pups!';
+        status.textContent = 'Smash button forever!';
         done();
         return;
       }
 
-      // Otherwise load the pool first
       loadPool(function(err) {
         if (err || imagePool.length < 4) {
           status.textContent = 'Boatz unavailable — check your connection.';
@@ -227,15 +211,13 @@
           return;
         }
         showImages(pickFour());
-        status.textContent = 'Smash button forever for the best pups!';
+        status.textContent = 'Smash button forever!';
         done();
       });
     }
 
-    // Auto-load on arrival
     fetchBoatz();
   </script>
 
-
-
-</body></html>
+</body>
+</html>
